@@ -110,7 +110,7 @@ static void BootstrapModels(void) {
             good++;
         }
 
-        os_log(OS_LOG_DEFAULT, "ModelBootstrap: verified and installed %{publiclu}/6 models", (unsigned long)good);
+        os_log(OS_LOG_DEFAULT, "ModelBootstrap: verified and installed %{public}lu/6 models", (unsigned long)good);
     }
 }
 
