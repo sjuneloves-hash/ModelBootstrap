@@ -24,7 +24,9 @@ jobs:
           else
             git -C "$HOME/theos/sdks" pull --ff-only
           fi
-
+      - name: Install ldid
+        run: |
+          brew install ldid
       - name: Build
         run: |
           make clean
