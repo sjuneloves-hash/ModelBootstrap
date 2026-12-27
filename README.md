@@ -37,3 +37,16 @@ The generated package contains `ModelBootstrap.dylib` for arm64.
 
 GitHub-hosted macOS runners provide the Mac build environment; you do not need a personal Mac.
 If the workflow fails because a specific SDK version is unavailable, inspect the SDK list in the job log and adjust `TARGET` in the Makefile to an installed SDK.
+
+
+## Crash fix (2026-12-27)
+The original SHA256AtURL used a 1 MiB local stack buffer. On iOS the main
+thread stack is approximately 1 MiB; the crash report showed the fault address
+in the stack guard while SHA256AtURL was running from the dylib constructor.
+The fixed source allocates a 64 KiB buffer on the heap and frees it after use.
+The six SHA-256 values were checked against the six model files embedded in
+the provided unsigned IPA; they match, so the hash constants were not changed.
+
+This is a source-level correction. Rebuild with the included GitHub Actions
+workflow, then sign/inject and test on-device. It has not been device-tested
+yet.

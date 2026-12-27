@@ -21,13 +21,23 @@ static NSString *SHA256AtURL(NSURL *url) {
     [stream open];
     CC_SHA256_CTX ctx;
     CC_SHA256_Init(&ctx);
-    uint8_t buffer[1024 * 1024];
+    // Do not allocate a 1 MiB buffer on the thread stack.
+    // iOS main-thread stacks are about 1 MiB; the previous local array
+    // crossed the stack guard during the dylib constructor and caused SIGSEGV.
+    const size_t bufferSize = 64 * 1024;
+    uint8_t *buffer = (uint8_t *)malloc(bufferSize);
+    if (!buffer) {
+        [stream close];
+        return nil;
+    }
+
     NSInteger n = 0;
-    while ((n = [stream read:buffer maxLength:sizeof(buffer)]) > 0) {
+    while ((n = [stream read:buffer maxLength:bufferSize]) > 0) {
         CC_SHA256_Update(&ctx, buffer, (CC_LONG)n);
     }
     NSError *streamError = stream.streamError;
     [stream close];
+    free(buffer);
     if (n < 0 || streamError) return nil;
     unsigned char digest[CC_SHA256_DIGEST_LENGTH];
     CC_SHA256_Final(digest, &ctx);
