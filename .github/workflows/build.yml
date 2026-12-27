@@ -24,9 +24,15 @@ jobs:
           else
             git -C "$HOME/theos/sdks" pull --ff-only
           fi
+
       - name: Install ldid
         run: |
-          brew install ldid
+          brew install ldid || true
+          LDID_PATH="$(find "$(brew --cellar ldid)" -type f -name ldid -perm -111 -print -quit)"
+          test -n "$LDID_PATH"
+          echo "$(dirname "$LDID_PATH")" >> "$GITHUB_PATH"
+          "$LDID_PATH" -h || true
+
       - name: Build
         run: |
           make clean
@@ -36,4 +42,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ModelBootstrap-arm64
-          path: .theos/obj/ModelBootstrap.dylib
+          path: .theos/obj/debug/ModelBootstrap.dylib
